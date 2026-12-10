@@ -1,0 +1,5 @@
+#include "core.hpp"
+#include <iostream>
+using namespace pls;
+int main(int argc,char**argv){try{require(argc>=2,"Usage: geometry_test <LIBRARY directory>");fs::path d=argv[1];for(auto [l,n]:std::vector<std::pair<std::string,std::string>>{{"PACKAGE.LIB","TO220"},{"PACKAGE.LIB","DIODE30"},{"SMTDISC.LIB","0805_RES"}}){Library lib(read(d/l));size_t i=0;while(i<lib.items.size()&&lib.items[i].name!=n)++i;auto r=lib.record(i);auto gs=geometry(r);require(editGeometry(r,geoCSV(gs))==r,"Geometry roundtrip changed unchanged record");require(replaceStyleBlock(r,styleBlock(r))==r,"Style roundtrip changed record");auto orig=gs.back();gs.back().x+=10000;auto newr=editGeometry(r,geoCSV(gs));auto changed=geometry(newr);require(changed.back().x==orig.x+10000,"Pad shift incorrect");auto src=lib.bytes;auto result=lib.edit(i,newr);Library check(result);require(check.record(i)==newr,"Native geometry update failed");std::cout<<n<<": geometry roundtrip, +0.1mm pad shift and checksum passed\n";}
+ }catch(std::exception&e){std::cerr<<e.what()<<"\n";return 1;}}
